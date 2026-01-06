@@ -1,0 +1,119 @@
+{
+  "structure": {
+    "score": 8.0,
+    "max_score": 2.0,
+    "issues": [
+      "开头缺少钩子（场景/疑问/对话）",
+      "主体过长（>1000字）",
+      "结尾缺少升华"
+    ],
+    "passed": true
+  },
+  "content": {
+    "score": 2.5,
+    "max_score": 2.5,
+    "details": {
+      "count": 44,
+      "breakdown": {
+        "time": 3,
+        "location": 9,
+        "number": 21,
+        "dialogue": 11,
+        "sensory": 0
+      },
+      "examples": {
+        "time": [
+          "2014年",
+          "2024年",
+          "2014年"
+        ],
+        "location": [
+          "公司",
+          "公司",
+          "公司"
+        ],
+        "number": [
+          "20亿",
+          "20亿",
+          "20亿"
+        ],
+        "dialogue": [
+          "\"美国怎么收购中国公司了\"",
+          "\"Manus凭什么值20亿\"",
+          "\"没有你不行\""
+        ]
+      }
+    },
+    "data": {
+      "count": 5,
+      "examples": [
+        "12%",
+        "12%",
+        "12%"
+      ]
+    },
+    "citations": {
+      "count": 14,
+      "examples": [
+        "\"美国怎么收购中国公司了\"",
+        "\"Manus凭什么值20亿\"",
+        "\"还不错\""
+      ]
+    },
+    "golden_sentences": {
+      "count": 16,
+      "examples": [
+        "3. 【反常识型】技术壁垒面前，地缘政治也要让路",
+        "要么被质疑技术抄袭，要么被限制出海",
+        "很多创业者（包括我）都在纠结：要不要出海",
+        "说明Manus手里有Meta必须要的技术",
+        "后来事实证明，用户粘性和技术壁垒就是值这个价"
+      ]
+    },
+    "issues": [],
+    "passed": true
+  },
+  "style": {
+    "score": 1.2,
+    "max_score": 2.0,
+    "ai_flavor": {
+      "count": 0,
+      "total_occurrences": 0,
+      "words": []
+    },
+    "oral_degree": 0.01,
+    "issues": [
+      "缺乏口语化表达"
+    ],
+    "passed": false
+  },
+  "emotion": {
+    "score": 0.3,
+    "max_score": 2.0,
+    "emotion_counts": {
+      "positive": 0,
+      "negative": 0,
+      "neutral": 2
+    },
+    "has_arc": false,
+    "issues": [
+      "缺少情感共鸣点",
+      "情绪弧线不明显"
+    ],
+    "passed": false
+  },
+  "readability": {
+    "score": 0.9,
+    "max_score": 1.5,
+    "avg_sentence_length": 18.4,
+    "short_ratio": 0.35,
+    "long_ratio": 0.42,
+    "issues": [
+      "平均句长略偏离理想值（18.4字）",
+      "句长节奏略显单调"
+    ],
+    "passed": false
+  },
+  "total_score": 12.9,
+  "grade": "优秀⭐⭐⭐⭐⭐"
+}
