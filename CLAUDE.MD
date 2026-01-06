@@ -45,8 +45,47 @@ When working on this repository:
 
 ```
 Claude-Skills-Learing/
-├── CLAUDE.MD           # This file - AI context and guidelines
-└── .git/               # Git repository data
+├── CLAUDE.MD                        # This file - AI context and guidelines
+├── .claude/                         # Claude Code configuration
+│   └── skills/                     # Custom Claude Code skills
+│       └── interview-writer/       # Interview-based writing skill
+│           ├── SKILL.md           # Core skill implementation
+│           ├── README.md          # User guide
+│           ├── TESTING.md         # Testing documentation
+│           ├── test_skill.sh      # Automated test suite
+│           ├── scripts/           # Python utility scripts
+│           ├── references/        # Reference documentation
+│           └── assets/            # Style references and outputs
+└── .git/                           # Git repository data
+```
+
+## Available Skills
+
+### interview-writer
+
+A comprehensive interview-based writing skill that transforms storytelling through structured interviews.
+
+**Features:**
+- Multi-phase interview process with dynamic questioning
+- Personal writing style learning and adaptation
+- Automated quality assessment (10-point scale)
+- Multi-platform formatting (Xiaohongshu, Zhihu, WeChat)
+- Python utilities for style analysis and quality checking
+
+**Quick Start:**
+```
+/interview <your topic>
+```
+
+**Documentation:**
+- [Skill README](./.claude/skills/interview-writer/README.md)
+- [Testing Guide](./.claude/skills/interview-writer/TESTING.md)
+- [Examples](./.claude/skills/interview-writer/references/EXAMPLES.md)
+
+**Testing:**
+```bash
+cd .claude/skills/interview-writer
+./test_skill.sh
 ```
 
 ## Notes
@@ -57,5 +96,10 @@ Claude-Skills-Learing/
 
 ---
 
-**Last Updated:** 2026-01-05
+**Last Updated:** 2026-01-06
 **Status:** Active Development
+
+## Recent Updates
+
+- **2026-01-06**: Added interview-writer skill with comprehensive testing suite
+- **2026-01-05**: Initial repository setup
