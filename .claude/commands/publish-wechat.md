@@ -1,6 +1,6 @@
 # publish-wechat
 
-将 Markdown 文件发布到微信公众号草稿箱（小绿书格式）
+将 Markdown 文件发布到微信公众号草稿箱（普通文章格式）
 
 ## 参数
 
@@ -48,7 +48,7 @@ curl -X POST "https://wx.limyai.com/api/openapi/wechat-publish" \
     "content": "<MD文件完整内容>",
     "summary": "<自动生成的摘要>",
     "contentFormat": "markdown",
-    "articleType": "newspic"
+    "articleType": "news"
   }'
 ```
 
@@ -61,7 +61,7 @@ curl -X POST "https://wx.limyai.com/api/openapi/wechat-publish" \
 | 公众号 | <公众号名称> |
 | 文章标题 | <标题> |
 | 文章摘要 | <摘要> |
-| 发布类型 | 小绿书 |
+| 发布类型 | 普通文章 |
 | 状态 | 已添加到草稿箱 |
 
 提示用户前往公众号后台查看并发布。

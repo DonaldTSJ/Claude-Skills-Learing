@@ -56,7 +56,7 @@ Claude-Skills-Learing/
 
 ### publish-wechat
 
-将 Markdown 文件发布到微信公众号草稿箱（小绿书格式）
+将 Markdown 文件发布到微信公众号草稿箱（普通文章格式）
 
 **使用方法：**
 ```
@@ -71,7 +71,7 @@ export LIMYAI_API_KEY="your-api-key"
 **功能：**
 - 自动提取标题和摘要
 - 使用默认公众号
-- 发布为小绿书格式（newspic）
+- 发布为普通文章格式（news）
 
 ## Notes
 
