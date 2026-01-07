@@ -48,7 +48,8 @@ Claude-Skills-Learing/
 ├── CLAUDE.MD                           # This file - AI context and guidelines
 ├── .claude/
 │   └── commands/
-│       └── publish-wechat.md           # 微信公众号发布 skill
+│       ├── publish-wechat.md           # 微信公众号发布 skill（普通文章）
+│       └── publish-newspic.md          # 微信公众号发布 skill（小绿书）
 └── .git/                               # Git repository data
 ```
 
@@ -72,6 +73,26 @@ export LIMYAI_API_KEY="your-api-key"
 - 自动提取标题和摘要
 - 使用默认公众号
 - 发布为普通文章格式（news）
+
+### publish-newspic
+
+将 Markdown 文件发布到微信公众号草稿箱（小绿书/图文格式）
+
+**使用方法：**
+```
+/publish-newspic <MD文件路径>
+```
+
+**环境变量：**
+```bash
+export LIMYAI_API_KEY="your-api-key"
+```
+
+**功能：**
+- 自动提取标题和摘要
+- 使用默认公众号
+- 发布为小绿书格式（newspic）
+- **要求内容必须包含至少 1 张图片**
 
 ## Notes
 
