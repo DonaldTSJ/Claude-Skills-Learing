@@ -45,9 +45,33 @@ When working on this repository:
 
 ```
 Claude-Skills-Learing/
-├── CLAUDE.MD           # This file - AI context and guidelines
-└── .git/               # Git repository data
+├── CLAUDE.MD                           # This file - AI context and guidelines
+├── .claude/
+│   └── commands/
+│       └── publish-wechat.md           # 微信公众号发布 skill
+└── .git/                               # Git repository data
 ```
+
+## Skills
+
+### publish-wechat
+
+将 Markdown 文件发布到微信公众号草稿箱（小绿书格式）
+
+**使用方法：**
+```
+/publish-wechat <MD文件路径>
+```
+
+**环境变量：**
+```bash
+export LIMYAI_API_KEY="your-api-key"
+```
+
+**功能：**
+- 自动提取标题和摘要
+- 使用默认公众号
+- 发布为小绿书格式（newspic）
 
 ## Notes
 
@@ -57,5 +81,5 @@ Claude-Skills-Learing/
 
 ---
 
-**Last Updated:** 2026-01-05
+**Last Updated:** 2026-01-07
 **Status:** Active Development
