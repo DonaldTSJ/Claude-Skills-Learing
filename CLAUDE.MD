@@ -50,6 +50,9 @@ Claude-Skills-Learing/
 │   └── commands/
 │       ├── publish-wechat.md           # 微信公众号发布 skill（普通文章）
 │       └── publish-newspic.md          # 微信公众号发布 skill（小绿书）
+├── scripts/
+│   ├── generate_image.py               # AI 生成图片脚本
+│   └── upload_image.py                 # 图床上传脚本
 └── .git/                               # Git repository data
 ```
 
@@ -76,7 +79,7 @@ export LIMYAI_API_KEY="your-api-key"
 
 ### publish-newspic
 
-将 Markdown 文件发布到微信公众号草稿箱（小绿书/图文格式）
+将 Markdown 文件发布到微信公众号草稿箱（小绿书/图文格式），自动生成封面图。
 
 **使用方法：**
 ```
@@ -85,14 +88,16 @@ export LIMYAI_API_KEY="your-api-key"
 
 **环境变量：**
 ```bash
-export LIMYAI_API_KEY="your-api-key"
+export OPENROUTER_API_KEY="your-api-key"  # AI 生成封面图
+export LIMYAI_API_KEY="your-api-key"       # 发布到公众号
 ```
 
 **功能：**
 - 自动提取标题和摘要
+- **AI 自动生成封面图**（使用 Gemini）
+- 自动上传到免费图床
 - 使用默认公众号
 - 发布为小绿书格式（newspic）
-- **要求内容必须包含至少 1 张图片**
 
 ## Notes
 
@@ -102,5 +107,5 @@ export LIMYAI_API_KEY="your-api-key"
 
 ---
 
-**Last Updated:** 2026-01-07
+**Last Updated:** 2026-01-10
 **Status:** Active Development
