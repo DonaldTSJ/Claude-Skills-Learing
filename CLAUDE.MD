@@ -88,13 +88,13 @@ export LIMYAI_API_KEY="your-api-key"
 
 **环境变量：**
 ```bash
-export OPENROUTER_API_KEY="your-api-key"  # AI 生成封面图
-export LIMYAI_API_KEY="your-api-key"       # 发布到公众号
+export DOUBAO_API_KEY="your-api-key"    # AI 生成封面图（豆包）
+export LIMYAI_API_KEY="your-api-key"    # 发布到公众号
 ```
 
 **功能：**
 - 自动提取标题和摘要
-- **AI 自动生成封面图**（使用 Gemini）
+- **AI 自动生成封面图**（使用豆包 doubao-seedream）
 - 自动上传到免费图床
 - 使用默认公众号
 - 发布为小绿书格式（newspic）

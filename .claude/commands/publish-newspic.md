@@ -9,7 +9,7 @@ $ARGUMENTS: MD文件路径 [参考图路径]
 ## 环境变量
 
 需要设置以下环境变量：
-- `OPENROUTER_API_KEY`: 用于 AI 生成封面图
+- `DOUBAO_API_KEY`: 用于 AI 生成封面图（豆包）
 - `LIMYAI_API_KEY`: 用于发布到公众号
 
 ## 执行流程
@@ -65,12 +65,13 @@ Use bold condensed sans-serif, high contrast, crisp edges, no distortion, no bro
 
 ### 4. 生成封面图
 
-调用 OpenRouter API，使用参考图 + 提示词生成封面：
+调用豆包 API，使用参考图 + 提示词生成封面：
 
 ```bash
 python scripts/generate_image.py "<完整提示词>" \
   --input <参考图路径> \
-  --output /tmp/cover.png
+  --output /tmp/cover.png \
+  --size 1024x1024
 ```
 
 ### 5. 上传封面图到图床

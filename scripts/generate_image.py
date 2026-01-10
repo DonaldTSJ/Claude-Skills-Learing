@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate images using OpenRouter API with Gemini 3 Pro Image Preview.
-
-Supports:
-- Text-to-image generation
-- Image editing with reference image
+Generate images using Doubao (豆包) API.
 
 Usage:
     python generate_image.py "A beautiful sunset" --output cover.png
@@ -13,17 +9,17 @@ Usage:
 
 import sys
 import json
-import base64
 import argparse
 import os
 from pathlib import Path
 from typing import Optional
+import base64
 
 
 def get_api_key() -> Optional[str]:
     """Get API key from environment variable or .env file."""
     # Check environment variable first
-    api_key = os.environ.get('OPENROUTER_API_KEY')
+    api_key = os.environ.get('DOUBAO_API_KEY')
     if api_key:
         return api_key
 
@@ -34,21 +30,20 @@ def get_api_key() -> Optional[str]:
         if env_file.exists():
             with open(env_file, 'r') as f:
                 for line in f:
-                    if line.startswith('OPENROUTER_API_KEY='):
+                    if line.startswith('DOUBAO_API_KEY='):
                         api_key = line.split('=', 1)[1].strip().strip('"').strip("'")
                         if api_key:
                             return api_key
     return None
 
 
-def load_image_as_base64(image_path: str) -> str:
-    """Load an image file and return it as a base64 data URL."""
+def image_to_base64_url(image_path: str) -> str:
+    """Convert local image to base64 data URL."""
     path = Path(image_path)
     if not path.exists():
         print(f"Error: Image file not found: {image_path}")
         sys.exit(1)
 
-    # Determine MIME type from extension
     ext = path.suffix.lower()
     mime_types = {
         '.png': 'image/png',
@@ -66,37 +61,44 @@ def load_image_as_base64(image_path: str) -> str:
     return f"data:{mime_type};base64,{base64_data}"
 
 
-def save_base64_image(base64_data: str, output_path: str) -> None:
-    """Save base64 encoded image to file."""
-    # Remove data URL prefix if present
-    if ',' in base64_data:
-        base64_data = base64_data.split(',', 1)[1]
+def download_image(url: str, output_path: str) -> None:
+    """Download image from URL and save to file."""
+    try:
+        import requests
+    except ImportError:
+        print("Error: 'requests' library not found. Install with: pip install requests")
+        sys.exit(1)
 
-    # Decode and save
-    image_data = base64.b64decode(base64_data)
-    with open(output_path, 'wb') as f:
-        f.write(image_data)
+    response = requests.get(url, timeout=60)
+    if response.status_code == 200:
+        with open(output_path, 'wb') as f:
+            f.write(response.content)
+    else:
+        print(f"Error downloading image: {response.status_code}")
+        sys.exit(1)
 
 
 def generate_image(
     prompt: str,
-    model: str = "google/gemini-2.5-flash-preview-image-generation",
+    model: str = "doubao-seedream-4-0-250828",
     output_path: str = "generated_image.png",
     api_key: Optional[str] = None,
-    input_image: Optional[str] = None
+    input_image: Optional[str] = None,
+    size: str = "1024x1024"
 ) -> dict:
     """
-    Generate or edit an image using OpenRouter API.
+    Generate an image using Doubao API.
 
     Args:
         prompt: Text description of the image to generate
-        model: OpenRouter model ID
+        model: Doubao model ID
         output_path: Path to save the generated image
-        api_key: OpenRouter API key
+        api_key: Doubao API key
         input_image: Path to reference image (optional)
+        size: Image size (default: 1024x1024)
 
     Returns:
-        dict: Response from OpenRouter API
+        dict: Response from Doubao API
     """
     try:
         import requests
@@ -109,55 +111,42 @@ def generate_image(
         api_key = get_api_key()
 
     if not api_key:
-        print("Error: OPENROUTER_API_KEY not found!")
+        print("Error: DOUBAO_API_KEY not found!")
         print("\nPlease set the environment variable:")
-        print("export OPENROUTER_API_KEY=your-api-key-here")
+        print("export DOUBAO_API_KEY=your-api-key-here")
         sys.exit(1)
 
-    # Build message content
+    print(f"Generating image with model: {model}")
+    print(f"Prompt: {prompt[:100]}...")
+
+    # Build request body
+    body = {
+        "model": model,
+        "prompt": prompt,
+        "response_format": "url",
+        "size": size,
+        "stream": False,
+        "watermark": False
+    }
+
+    # Add reference image if provided
     if input_image:
-        print(f"Generating image with reference: {input_image}")
-        print(f"Model: {model}")
-        print(f"Prompt: {prompt[:100]}...")
-
-        # Load reference image as base64
-        image_data_url = load_image_as_base64(input_image)
-
-        # Multimodal message with image reference
-        message_content = [
-            {
-                "type": "text",
-                "text": prompt
-            },
-            {
-                "type": "image_url",
-                "image_url": {
-                    "url": image_data_url
-                }
-            }
-        ]
-    else:
-        print(f"Generating image with model: {model}")
-        print(f"Prompt: {prompt[:100]}...")
-        message_content = prompt
+        print(f"Using reference image: {input_image}")
+        # Check if it's a URL or local file
+        if input_image.startswith('http://') or input_image.startswith('https://'):
+            body["image"] = input_image
+        else:
+            # Convert local image to base64
+            body["image"] = image_to_base64_url(input_image)
 
     # Make API request
     response = requests.post(
-        url="https://openrouter.ai/api/v1/chat/completions",
+        url="https://ark.cn-beijing.volces.com/api/v3/images/generations",
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         },
-        json={
-            "model": model,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": message_content
-                }
-            ],
-            "modalities": ["image", "text"]
-        },
+        json=body,
         timeout=180
     )
 
@@ -169,38 +158,26 @@ def generate_image(
     result = response.json()
 
     # Extract and save image
-    if result.get("choices"):
-        message = result["choices"][0]["message"]
-
-        # Handle different response formats
-        images = []
-
-        if message.get("images"):
-            images = message["images"]
-        elif message.get("content"):
-            content = message["content"]
-            if isinstance(content, list):
-                for part in content:
-                    if isinstance(part, dict) and part.get("type") == "image":
-                        images.append(part)
-
-        if images:
-            image = images[0]
-            if "image_url" in image:
-                image_url = image["image_url"]["url"]
-                save_base64_image(image_url, output_path)
-                print(f"Image saved to: {output_path}")
-            elif "url" in image:
-                save_base64_image(image["url"], output_path)
+    if result.get("data") and len(result["data"]) > 0:
+        image_url = result["data"][0].get("url")
+        if image_url:
+            print(f"Downloading image from: {image_url[:50]}...")
+            download_image(image_url, output_path)
+            print(f"Image saved to: {output_path}")
+        else:
+            # Check for base64 response
+            b64_data = result["data"][0].get("b64_json")
+            if b64_data:
+                import base64
+                image_data = base64.b64decode(b64_data)
+                with open(output_path, 'wb') as f:
+                    f.write(image_data)
                 print(f"Image saved to: {output_path}")
             else:
-                print(f"Unexpected image format: {image}")
-        else:
-            print("No image found in response")
-            if message.get("content"):
-                print(f"Response content: {message['content']}")
+                print("No image URL or base64 data in response")
+                print(f"Response: {json.dumps(result, indent=2)}")
     else:
-        print("No choices in response")
+        print("No image data in response")
         print(f"Response: {json.dumps(result, indent=2)}")
 
     return result
@@ -208,7 +185,7 @@ def generate_image(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate images using OpenRouter API",
+        description="Generate images using Doubao (豆包) API",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -218,11 +195,8 @@ Examples:
   # Use a reference image
   python generate_image.py "Create cover based on this character" --input ref.png
 
-  # Specify output path
-  python generate_image.py "Abstract art" --output my_image.png
-
-  # Use a specific model
-  python generate_image.py "A cat" --model "google/gemini-2.0-flash-exp:free"
+  # Specify output path and size
+  python generate_image.py "Abstract art" --output my_image.png --size 1024x1024
         """
     )
 
@@ -235,8 +209,8 @@ Examples:
     parser.add_argument(
         "--model", "-m",
         type=str,
-        default="google/gemini-2.5-flash-preview-image-generation",
-        help="OpenRouter model ID (default: google/gemini-2.5-flash-preview-image-generation)"
+        default="doubao-seedream-4-0-250828",
+        help="Doubao model ID (default: doubao-seedream-4-0-250828)"
     )
 
     parser.add_argument(
@@ -249,13 +223,20 @@ Examples:
     parser.add_argument(
         "--input", "-i",
         type=str,
-        help="Reference image path (optional)"
+        help="Reference image path or URL (optional)"
+    )
+
+    parser.add_argument(
+        "--size", "-s",
+        type=str,
+        default="1024x1024",
+        help="Image size (default: 1024x1024)"
     )
 
     parser.add_argument(
         "--api-key",
         type=str,
-        help="OpenRouter API key (will check env if not provided)"
+        help="Doubao API key (will check env if not provided)"
     )
 
     args = parser.parse_args()
@@ -265,7 +246,8 @@ Examples:
         model=args.model,
         output_path=args.output,
         api_key=args.api_key,
-        input_image=args.input
+        input_image=args.input,
+        size=args.size
     )
 
 
