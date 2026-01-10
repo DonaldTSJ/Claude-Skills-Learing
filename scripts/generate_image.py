@@ -2,8 +2,13 @@
 """
 Generate images using OpenRouter API with Gemini 3 Pro Image Preview.
 
+Supports:
+- Text-to-image generation
+- Image editing with reference image
+
 Usage:
     python generate_image.py "A beautiful sunset" --output cover.png
+    python generate_image.py "Edit this image" --input ref.png --output edited.png
 """
 
 import sys
@@ -36,6 +41,31 @@ def get_api_key() -> Optional[str]:
     return None
 
 
+def load_image_as_base64(image_path: str) -> str:
+    """Load an image file and return it as a base64 data URL."""
+    path = Path(image_path)
+    if not path.exists():
+        print(f"Error: Image file not found: {image_path}")
+        sys.exit(1)
+
+    # Determine MIME type from extension
+    ext = path.suffix.lower()
+    mime_types = {
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.gif': 'image/gif',
+        '.webp': 'image/webp',
+    }
+    mime_type = mime_types.get(ext, 'image/png')
+
+    with open(path, 'rb') as f:
+        image_data = f.read()
+
+    base64_data = base64.b64encode(image_data).decode('utf-8')
+    return f"data:{mime_type};base64,{base64_data}"
+
+
 def save_base64_image(base64_data: str, output_path: str) -> None:
     """Save base64 encoded image to file."""
     # Remove data URL prefix if present
@@ -52,16 +82,18 @@ def generate_image(
     prompt: str,
     model: str = "google/gemini-2.0-flash-exp:free",
     output_path: str = "generated_image.png",
-    api_key: Optional[str] = None
+    api_key: Optional[str] = None,
+    input_image: Optional[str] = None
 ) -> dict:
     """
-    Generate an image using OpenRouter API.
+    Generate or edit an image using OpenRouter API.
 
     Args:
         prompt: Text description of the image to generate
         model: OpenRouter model ID
         output_path: Path to save the generated image
         api_key: OpenRouter API key
+        input_image: Path to reference image (optional)
 
     Returns:
         dict: Response from OpenRouter API
@@ -82,8 +114,32 @@ def generate_image(
         print("export OPENROUTER_API_KEY=your-api-key-here")
         sys.exit(1)
 
-    print(f"Generating image with model: {model}")
-    print(f"Prompt: {prompt}")
+    # Build message content
+    if input_image:
+        print(f"Generating image with reference: {input_image}")
+        print(f"Model: {model}")
+        print(f"Prompt: {prompt[:100]}...")
+
+        # Load reference image as base64
+        image_data_url = load_image_as_base64(input_image)
+
+        # Multimodal message with image reference
+        message_content = [
+            {
+                "type": "text",
+                "text": prompt
+            },
+            {
+                "type": "image_url",
+                "image_url": {
+                    "url": image_data_url
+                }
+            }
+        ]
+    else:
+        print(f"Generating image with model: {model}")
+        print(f"Prompt: {prompt[:100]}...")
+        message_content = prompt
 
     # Make API request
     response = requests.post(
@@ -97,12 +153,12 @@ def generate_image(
             "messages": [
                 {
                     "role": "user",
-                    "content": prompt
+                    "content": message_content
                 }
             ],
             "modalities": ["image", "text"]
         },
-        timeout=120
+        timeout=180
     )
 
     # Check for errors
@@ -151,7 +207,24 @@ def generate_image(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate images using OpenRouter API")
+    parser = argparse.ArgumentParser(
+        description="Generate images using OpenRouter API",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Generate a new image
+  python generate_image.py "A beautiful sunset over mountains"
+
+  # Use a reference image
+  python generate_image.py "Create cover based on this character" --input ref.png
+
+  # Specify output path
+  python generate_image.py "Abstract art" --output my_image.png
+
+  # Use a specific model
+  python generate_image.py "A cat" --model "google/gemini-2.0-flash-exp:free"
+        """
+    )
 
     parser.add_argument(
         "prompt",
@@ -174,6 +247,12 @@ def main():
     )
 
     parser.add_argument(
+        "--input", "-i",
+        type=str,
+        help="Reference image path (optional)"
+    )
+
+    parser.add_argument(
         "--api-key",
         type=str,
         help="OpenRouter API key (will check env if not provided)"
@@ -185,7 +264,8 @@ def main():
         prompt=args.prompt,
         model=args.model,
         output_path=args.output,
-        api_key=args.api_key
+        api_key=args.api_key,
+        input_image=args.input
     )
 
 
