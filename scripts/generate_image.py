@@ -80,7 +80,7 @@ def save_base64_image(base64_data: str, output_path: str) -> None:
 
 def generate_image(
     prompt: str,
-    model: str = "google/gemini-2.0-flash-exp:free",
+    model: str = "google/gemini-2.5-flash-preview-image-generation",
     output_path: str = "generated_image.png",
     api_key: Optional[str] = None,
     input_image: Optional[str] = None
@@ -235,8 +235,8 @@ Examples:
     parser.add_argument(
         "--model", "-m",
         type=str,
-        default="google/gemini-2.0-flash-exp:free",
-        help="OpenRouter model ID (default: google/gemini-2.0-flash-exp:free)"
+        default="google/gemini-2.5-flash-preview-image-generation",
+        help="OpenRouter model ID (default: google/gemini-2.5-flash-preview-image-generation)"
     )
 
     parser.add_argument(
